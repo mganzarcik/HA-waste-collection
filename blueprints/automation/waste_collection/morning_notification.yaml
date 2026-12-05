@@ -1,0 +1,39 @@
+blueprint:
+  name: Waste Collection - Morning notification
+  description: Send a mobile notification at a chosen time when one or more waste types are collected that day.
+  domain: automation
+  input:
+    notify_action:
+      name: Mobile notification action
+      description: Select the notify action for your phone, for example notify.mobile_app_your_phone.
+      selector:
+        action: {}
+    notify_time:
+      name: Notification time
+      default: "07:00:00"
+      selector:
+        time: {}
+    title:
+      name: Notification title
+      default: "Waste collection today"
+      selector:
+        text: {}
+
+trigger:
+  - platform: time
+    at: !input notify_time
+
+condition:
+  - condition: state
+    entity_id: binary_sensor.waste_collection_collection_today
+    state: "on"
+
+action:
+  - variables:
+      bins: "{{ state_attr('binary_sensor.waste_collection_collection_today', 'bins') | default([], true) }}"
+  - choose:
+      - conditions:
+          - condition: template
+            value_template: "{{ bins | count > 0 }}"
+        sequence: !input notify_action
+mode: single

@@ -1,0 +1,47 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Waste Collection",
+        "description": "Choose the path to your waste collection JSON file, relative to the Home Assistant configuration directory.",
+        "data": {
+          "schedule_path": "Schedule file path"
+        }
+      }
+    },
+    "abort": {
+      "single_instance_allowed": "Only one Waste Collection instance is supported."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Waste Collection options",
+        "data": {
+          "schedule_path": "Schedule file path"
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "next_collection": {
+        "name": "Next collection"
+      },
+      "next_bins": {
+        "name": "Next collection bins"
+      },
+      "today": {
+        "name": "Today's collection"
+      },
+      "tomorrow": {
+        "name": "Tomorrow's collection"
+      }
+    },
+    "binary_sensor": {
+      "collection_today": {
+        "name": "Collection today"
+      }
+    }
+  }
+}

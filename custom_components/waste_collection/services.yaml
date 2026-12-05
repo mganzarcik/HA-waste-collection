@@ -1,0 +1,6 @@
+{
+  "reload": {
+    "name": "Reload schedule",
+    "description": "Reload the waste collection schedule JSON file."
+  }
+}

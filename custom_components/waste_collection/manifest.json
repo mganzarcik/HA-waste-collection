@@ -1,0 +1,10 @@
+{
+  "domain": "waste_collection",
+  "name": "Waste Collection",
+  "codeowners": [],
+  "config_flow": true,
+  "documentation": "https://github.com/mganzarcik/HA-waste-collection",
+  "iot_class": "local_push",
+  "requirements": [],
+  "version": "1.0.0"
+}
