@@ -5,12 +5,12 @@ A Home Assistant custom integration for managing household waste collection cale
 ## Features
 
 - HACS-installable custom integration.
-- Reads a simple JSON calendar stored in your Home Assistant `/config` directory.
+- Schedule is a simple JSON calendar that you paste into the integration's settings in the Home Assistant UI; no files to manage.
 - Sensors for next collection date, next bins, and today's bins.
 - Binary sensor indicating whether collection is due today.
 - Handles multiple waste types on the same date.
 - Refreshes the schedule every 15 minutes.
-- `waste_collection.reload` service to reload after editing the JSON file.
+- Edit the schedule in the UI at any time; it is validated and applied on save.
 - Includes an automation blueprint for a configurable morning mobile notification.
 
 ## Installation
@@ -21,13 +21,11 @@ A Home Assistant custom integration for managing household waste collection cale
 2. Install **Waste Collection**.
 3. Restart Home Assistant.
 4. In **Settings → Devices & services → Add integration**, search for **Waste Collection**.
-5. Set the schedule path to `waste_collection/schedule.json`.
+5. Paste your schedule JSON into the **Schedule (JSON)** field (format below).
 
-### Schedule file
+### Schedule format
 
-Create `/config/waste_collection/schedule.json`. Start with [`examples/schedule.json`](examples/schedule.json).
-
-The JSON format is:
+Start with [`examples/schedule.json`](examples/schedule.json). The JSON format is:
 
 ```json
 {
@@ -53,6 +51,14 @@ The JSON format is:
 ```
 
 The `year` and `color` fields are descriptive; dates in each `dates` array drive the calendar. Dates must use `YYYY-MM-DD`.
+
+### Managing the schedule
+
+The schedule is stored in the integration's settings. To change it, open **Settings → Devices & services → Waste Collection → Configure**, edit the JSON and save. The text is validated before it is saved, and errors report the line and column of a syntax error or name the offending entry. No restart is required.
+
+### Upgrading from the file-based version
+
+Earlier versions read the schedule from a file under `/config`. That is no longer supported. After updating, an existing entry shows a setup error until it has a schedule: open **Configure** and paste the contents of your old schedule file (or remove and re-add the integration). The old file can then be deleted, and the `waste_collection.reload` service no longer exists.
 
 ## Entities
 
@@ -84,13 +90,13 @@ In the blueprint action editor, configure the notification message to include th
 
 ## Updating the calendar each year
 
-Replace `/config/waste_collection/schedule.json` with the new calendar, retaining the JSON structure. Then call **Developer Tools → Actions → `waste_collection.reload`**. No integration update or restart is required.
+Open **Settings → Devices & services → Waste Collection → Configure**, replace the JSON and save. No integration update or restart is required.
 
 ## Development
 
 - Domain: `waste_collection`
 - No external Python dependencies.
-- Local-only; schedule data remains in your HA configuration directory.
+- Local-only; the schedule is stored in the integration's config entry in your Home Assistant instance.
 
 ## GitHub / HACS publishing
 

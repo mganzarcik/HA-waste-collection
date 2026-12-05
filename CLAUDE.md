@@ -10,8 +10,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
    cp -r /mnt/c/dev/hacs waste collection/custom_components/waste_collection .
    # Add the repo to HACS as a Custom repository, category: Integration.
    ```
-2. **Create a schedule JSON file** as described in the README, e.g. `/config/waste_collection/schedule.json`.
-3. **Restart Home Assistant** or call the service `waste_collection.reload` to load the new schedule.
+2. **Restart Home Assistant**, then add the integration (**Settings → Devices & services**).
+3. **Provide a schedule** by pasting the JSON (format below, example in `examples/schedule.json`) into the setup form. Editing it later in the options form reloads the entry automatically.
 
 ## Development commands
 
@@ -27,7 +27,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Architecture overview
 
-The integration uses Home Assistant’s **DataUpdateCoordinator** to poll a JSON schedule file every 15 minutes (`UPDATE_INTERVAL`). The coordinator parses the file and builds a dictionary mapping dates to lists of waste types (`_parse_schedule`). All sensors are **coordinator entities** that read the latest data:
+The integration uses Home Assistant’s **DataUpdateCoordinator**, refreshed every 15 minutes (`UPDATE_INTERVAL`) so the today/tomorrow/next values roll over. The schedule itself is the JSON text stored in the config entry (`schedule_json`); it is parsed once in `async_setup_entry` by `schedule.parse_schedule_text`, which builds a dictionary mapping dates to lists of waste types. All sensors are **coordinator entities** that read the latest data:
 
 | Sensor | Description | Entity ID |
 |--------|-------------|-----------|
@@ -39,7 +39,7 @@ The integration uses Home Assistant’s **DataUpdateCoordinator** to poll a JSON
 
 All sensors share the same `DeviceInfo` so they appear as one device in Home Assistant.
 
-### Schedule file
+### Schedule format
 
 The JSON schema is:
 
@@ -54,15 +54,11 @@ The JSON schema is:
 }
 ```
 - The `year` field is descriptive only; dates are parsed via `datetime.date.fromisoformat`.
-- Invalid JSON or dates cause an `UpdateFailed` exception, which Home Assistant reports in the logs.
+- Invalid JSON or dates raise `ScheduleError` (a `ValueError`) carrying a translation key. The config/options flow shows it as a form error. If a stored schedule is missing or invalid at setup (e.g. an entry created by an older, file-based version), `async_setup_entry` raises `ConfigEntryError` with an actionable message.
 
 ### Config flow
 
-A simple UI lets the user choose the schedule path (relative to `/config`). The path is stored in `config_entry.options["schedule_path"]` and can be updated via the options flow.
-
-### Service API
-
-`waste_collection.reload` triggers a refresh of the schedule file, useful after editing the JSON.
+A single required multiline field, `schedule_json`. The text is validated before saving and stored in `config_entry.data` on setup and in `config_entry.options` after the options flow; `schedule.get_schedule_json()` prefers options over data. Saving options reloads the entry via the update listener, so edits apply immediately. There is no file-based schedule and no `waste_collection.reload` service.
 
 ### Blueprint
 
@@ -72,22 +68,23 @@ A built‑in automation blueprint (`blueprints/automation/waste_collection/morni
 
 ```
 custom_components/waste_collection/
-├── __init__.py          # Sets up the coordinator, services, and config flow
+├── __init__.py          # Sets up the coordinator and platforms
 ├── sensor.py            # Sensor entities
 ├── binary_sensor.py     # Binary sensor entity
-├── config_flow.py       # Config and options flows
-├── services.yaml        # Service definitions
+├── config_flow.py       # Config and options flows (JSON textarea)
+├── schedule.py          # Schedule parsing/validation shared by coordinator and flows
 ├── const.py             # Constants
 ├── manifest.json        # Integration metadata
-├── strings.json / translations/en.json
-└── example schedule.json
+└── translations/en.json
+
 ```
 
 ## Common pitfalls
 
-- The schedule path must be relative to the Home Assistant config directory; absolute paths are rejected.
-- The JSON file must exist and be valid; otherwise Home Assistant logs an error.
-- `homeassistant` must be at least version `2024.6.0` (see `hacs.json`).
+- The schedule JSON must be valid; otherwise the form shows an error and nothing is saved.
+- Don't use `default=` on the form field: it would be reapplied after an error or edit. Use suggested values (`add_suggested_values_to_schema`).
+- Don't assign `self.config_entry` in the options flow; it is deprecated.
+- `homeassistant` must be at least version `2024.11.0` (see `hacs.json`): the coordinator is created with `config_entry=entry`, and the entities read `coordinator.config_entry`, both of which need 2024.11. Omitting `config_entry` relies on a ContextVar lookup that Home Assistant is removing (2026.8).
 
 ## Extending the integration
 

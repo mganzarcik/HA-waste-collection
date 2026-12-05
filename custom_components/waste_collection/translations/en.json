@@ -3,24 +3,39 @@
     "step": {
       "user": {
         "title": "Waste Collection",
-        "description": "Choose the path to your waste collection JSON file, relative to the Home Assistant configuration directory.",
+        "description": "Paste your waste collection calendar as JSON.",
         "data": {
-          "schedule_path": "Schedule file path"
+          "schedule_json": "Schedule (JSON)"
+        },
+        "data_description": {
+          "schedule_json": "Paste the whole collection calendar as JSON. See the README for the format."
         }
       }
     },
     "abort": {
       "single_instance_allowed": "Only one Waste Collection instance is supported."
+    },
+    "error": {
+      "invalid_json": "The text is not valid JSON: {error}",
+      "invalid_schedule": "The schedule is not valid: {error}"
     }
   },
   "options": {
     "step": {
       "init": {
         "title": "Waste Collection options",
+        "description": "Edit the schedule here. It is applied as soon as you save.",
         "data": {
-          "schedule_path": "Schedule file path"
+          "schedule_json": "Schedule (JSON)"
+        },
+        "data_description": {
+          "schedule_json": "Paste the whole collection calendar as JSON. See the README for the format."
         }
       }
+    },
+    "error": {
+      "invalid_json": "The text is not valid JSON: {error}",
+      "invalid_schedule": "The schedule is not valid: {error}"
     }
   },
   "entity": {
