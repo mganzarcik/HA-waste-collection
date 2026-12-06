@@ -1,6 +1,6 @@
 blueprint:
   name: Waste Collection - Morning notification
-  description: Send a mobile notification at a chosen time when one or more waste types are collected that day.
+  description: Send a mobile notification at a chosen time when one or more waste types are collected that day, including the collected types.
   domain: automation
   input:
     notify_action:
@@ -31,9 +31,26 @@ condition:
 action:
   - variables:
       bins: "{{ state_attr('binary_sensor.waste_collection_collection_today', 'bins') | default([], true) }}"
+      bins_message: >-
+        {% set ns = namespace(items=[]) %}
+        {% for bin in bins %}
+          {% if bin | lower == 'plastic' %}
+            {% set ns.items = ns.items + ['🟡 Plastic'] %}
+          {% elif bin | lower == 'paper' %}
+            {% set ns.items = ns.items + ['🔵 Paper'] %}
+          {% elif bin | lower == 'glass' %}
+            {% set ns.items = ns.items + ['🟢 Glass'] %}
+          {% else %}
+            {% set ns.items = ns.items + ['♻️ ' ~ bin] %}
+          {% endif %}
+        {% endfor %}
+        {{ ns.items | join(', ') }}
+      notification_title: !input title
+
   - choose:
       - conditions:
           - condition: template
             value_template: "{{ bins | count > 0 }}"
         sequence: !input notify_action
+
 mode: single
