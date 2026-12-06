@@ -56,6 +56,9 @@
     "binary_sensor": {
       "collection_today": {
         "name": "Collection today"
+      },
+	  "collection_tomorrow": {
+        "name": "Collection tomorrow"
       }
     }
   }

@@ -37,3 +37,26 @@ class WasteCollectionTodayBinarySensor(CoordinatorEntity, BinarySensorEntity):
     @property
     def extra_state_attributes(self):
         return {"bins": self.coordinator.data["today_bins"]}
+
+class WasteCollectionTomorrowBinarySensor(CoordinatorEntity, BinarySensorEntity):
+    _attr_has_entity_name = True
+    _attr_translation_key = "collection_tomorrow"
+    _attr_icon = "mdi:trash-can"
+
+    def __init__(self, coordinator, entry):
+        super().__init__(coordinator)
+        self._attr_unique_id = f"{entry.entry_id}_collection_tomorrow"
+        self._attr_device_info = DeviceInfo(
+            identifiers={(DOMAIN, entry.entry_id)},
+            name="Waste Collection",
+            manufacturer="Community",
+            model="Collection calendar",
+        )
+
+    @property
+    def is_on(self):
+        return bool(self.coordinator.data["tomorrow_bins"])
+
+    @property
+    def extra_state_attributes(self):
+        return {"bins": self.coordinator.data["tomorrow_bins"]}
