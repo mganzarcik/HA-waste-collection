@@ -12,7 +12,8 @@ from .const import DOMAIN
 async def async_setup_entry(
     hass: HomeAssistant, entry: ConfigEntry, async_add_entities
 ):
-    async_add_entities([WasteCollectionTodayBinarySensor(entry.runtime_data, entry)])
+    async_add_entities([WasteCollectionTodayBinarySensor(entry.runtime_data, entry), 
+        WasteCollectionTomorrowBinarySensor(entry.runtime_data, entry)])
 
 
 class WasteCollectionTodayBinarySensor(CoordinatorEntity, BinarySensorEntity):
